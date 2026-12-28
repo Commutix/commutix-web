@@ -1,0 +1,6 @@
+export { AuthProvider } from './context/AuthContext'
+export { useAuth } from './hooks/useAuth'
+export { ProtectedRoute } from './components/ProtectedRoute'
+export { LoginPage } from './pages/LoginPage'
+export { RegisterPage } from './pages/RegisterPage'
+export type { AuthCredentials, AuthUser, TokenResponse, UserRole } from './types'

@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+/* BookingFlow Design System tokens (https://designmd.ai/chef/bookingflow) */
+@theme {
+  --color-primary: #1d4ed8;
+  --color-primary-hover: #1e40af;
+  --color-primary-light: #eff6ff;
+  --color-secondary: #059669;
+  --color-secondary-light: #ecfdf5;
+  --color-tertiary: #d97706;
+  --color-tertiary-light: #fffbeb;
+  --color-danger: #ef4444;
+  --color-danger-light: #fef2f2;
+  --color-info: #2563eb;
+  --color-surface: #ffffff;
+  --color-background: #f8fafc;
+
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-background);
+    color: #0f172a;
+  }
+}
