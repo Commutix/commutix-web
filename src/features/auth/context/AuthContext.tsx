@@ -40,7 +40,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     let cancelled = false
     authApi
-      .getRole()
+      .getMe()
       .then((profile) => {
         if (!cancelled) setUser(profile)
       })
@@ -59,7 +59,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = useCallback(async (credentials: AuthCredentials) => {
     const tokens = await authApi.login(credentials)
     tokenStorage.setTokens(tokens.access_token, tokens.refresh_token)
-    const profile = await authApi.getRole()
+    const profile = await authApi.getMe()
     setUser(profile)
     return profile
   }, [])

@@ -31,8 +31,8 @@ export const authApi = {
     })
   },
 
-  getRole(): Promise<AuthUser> {
-    return apiRequest<AuthUser>('/role', {
+  getMe(): Promise<AuthUser> {
+    return apiRequest<AuthUser>('/me', {
       method: 'GET',
     })
   },
