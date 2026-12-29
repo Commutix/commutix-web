@@ -1,8 +1,10 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import {
   ArrowRight,
   Calendar,
   Check,
+  ChevronRight,
   Clock,
   Copy,
   Mail,
@@ -84,15 +86,27 @@ export function BookingSummaryCard({ booking }: BookingSummaryCardProps) {
           <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
             Trip Details
           </h2>
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-            <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500">
-              <span className="inline-flex items-center gap-1">
-                <Calendar className="h-3.5 w-3.5" />
-                {formatDate(booking.trip.departure_time)}
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <Clock className="h-3.5 w-3.5" />
-                {duration}
+          <Link
+            to={`/trips/${booking.trip.id}`}
+            className="group block rounded-xl border border-slate-200 bg-slate-50 p-4 transition-all hover:border-primary/40 hover:bg-white hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="font-mono font-semibold text-slate-700">
+                  Trip #{booking.trip.id}
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <Calendar className="h-3.5 w-3.5" />
+                  {formatDate(booking.trip.departure_time)}
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <Clock className="h-3.5 w-3.5" />
+                  {duration}
+                </span>
+              </div>
+              <span className="inline-flex items-center gap-0.5 font-medium text-primary">
+                View trip
+                <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
               </span>
             </div>
 
@@ -106,8 +120,8 @@ export function BookingSummaryCard({ booking }: BookingSummaryCardProps) {
                 </p>
               </div>
               <div className="flex flex-1 items-center gap-2 px-1">
-                <div className="h-px flex-1 bg-slate-300" />
-                <ArrowRight className="h-4 w-4 shrink-0 text-slate-400" />
+                <div className="h-px flex-1 bg-slate-300 transition-colors group-hover:bg-primary/40" />
+                <ArrowRight className="h-4 w-4 shrink-0 text-slate-400 transition-colors group-hover:text-primary" />
               </div>
               <div className="min-w-0 text-right">
                 <p className="font-mono text-lg font-semibold leading-none text-slate-900">
@@ -118,31 +132,49 @@ export function BookingSummaryCard({ booking }: BookingSummaryCardProps) {
                 </p>
               </div>
             </div>
-          </div>
+          </Link>
         </section>
 
         {/* Passenger & Payment summary */}
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
           <section className="space-y-2.5">
             <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-              Passenger
+              {booking.passengers.length === 1
+                ? 'Passenger'
+                : `Passengers (${booking.passengers.length})`}
             </h2>
-            <div className="space-y-1.5 text-sm text-slate-700">
-              <p className="inline-flex items-center gap-2 font-semibold text-slate-900">
-                <User className="h-4 w-4 text-slate-400" />
-                {booking.passenger_full_name}
-              </p>
-              <p className="flex items-center gap-2">
-                <Phone className="h-4 w-4 text-slate-400" />
-                {booking.passenger_phone}
-              </p>
-              {booking.passenger_email && (
-                <p className="flex items-center gap-2">
-                  <Mail className="h-4 w-4 text-slate-400" />
-                  <span className="truncate">{booking.passenger_email}</span>
-                </p>
-              )}
-            </div>
+            <ul className="space-y-3 text-sm text-slate-700">
+              {booking.passengers.map((passenger, index) => (
+                <li
+                  key={passenger.id}
+                  className={
+                    booking.passengers.length > 1
+                      ? 'space-y-1 rounded-lg border border-slate-100 bg-slate-50/70 p-3'
+                      : 'space-y-1.5'
+                  }
+                >
+                  {booking.passengers.length > 1 && (
+                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      Seat {index + 1}
+                    </p>
+                  )}
+                  <p className="inline-flex items-center gap-2 font-semibold text-slate-900">
+                    <User className="h-4 w-4 text-slate-400" />
+                    {passenger.full_name}
+                  </p>
+                  <p className="flex items-center gap-2">
+                    <Phone className="h-4 w-4 text-slate-400" />
+                    {passenger.phone}
+                  </p>
+                  {passenger.email && (
+                    <p className="flex items-center gap-2">
+                      <Mail className="h-4 w-4 text-slate-400" />
+                      <span className="truncate">{passenger.email}</span>
+                    </p>
+                  )}
+                </li>
+              ))}
+            </ul>
           </section>
 
           <section className="space-y-2.5">

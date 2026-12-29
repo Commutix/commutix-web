@@ -58,7 +58,7 @@ export function useCreateBooking() {
         queryClient.invalidateQueries({ queryKey: bookingKeys.me })
         queryClient.setQueryData(bookingKeys.detail(created.id), created)
       }
-      if (variables.save_passenger) {
+      if (variables.passengers.some((p) => p.save_passenger)) {
         queryClient.invalidateQueries({ queryKey: passengerKeys.all })
       }
     },

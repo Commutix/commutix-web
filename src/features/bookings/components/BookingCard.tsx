@@ -9,6 +9,9 @@ interface BookingCardProps {
 }
 
 export function BookingCard({ booking }: BookingCardProps) {
+  const leadPassenger = booking.passengers[0]
+  const extraPassengerCount = Math.max(0, booking.passengers.length - 1)
+
   return (
     <Link
       to={`/bookings/${booking.id}`}
@@ -21,6 +24,9 @@ export function BookingCard({ booking }: BookingCardProps) {
               {booking.booking_code}
             </span>
             <PaymentStatusBadge status={booking.payment_status} />
+            <span className="font-mono text-xs font-medium text-slate-600">
+              Trip #{booking.trip_id}
+            </span>
             <span className="text-xs text-slate-500">
               {formatDate(booking.trip.departure_time)}
             </span>
@@ -52,7 +58,8 @@ export function BookingCard({ booking }: BookingCardProps) {
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
             <span className="inline-flex items-center gap-1">
               <User className="h-3.5 w-3.5" />
-              {booking.passenger_full_name}
+              {leadPassenger?.full_name ?? '—'}
+              {extraPassengerCount > 0 ? ` +${extraPassengerCount} more` : ''}
             </span>
             <span className="inline-flex items-center gap-1">
               <Users className="h-3.5 w-3.5" />

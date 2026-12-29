@@ -48,7 +48,7 @@ export function LookupBookingPage() {
           Find Booking
         </h1>
         <p className="mt-1 text-sm text-slate-500">
-          Enter your booking code and the passenger&apos;s last name to view
+          Enter your booking code and any passenger&apos;s last name to view
           reservation details.
         </p>
       </div>

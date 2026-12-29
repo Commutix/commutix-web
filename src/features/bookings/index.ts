@@ -16,6 +16,8 @@ export type {
   Booking,
   BookingCreatePayload,
   BookingLookupParams,
+  BookingPassenger,
+  BookingPassengerInput,
   BookingTripSummary,
   PaymentStatus,
 } from './types'

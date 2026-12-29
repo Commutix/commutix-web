@@ -11,6 +11,13 @@ export interface BookingTripSummary {
   price: string | number
 }
 
+export interface BookingPassenger {
+  id: number
+  full_name: string
+  phone: string
+  email: string | null
+}
+
 export interface Booking {
   id: number
   booking_code: string
@@ -19,19 +26,21 @@ export interface Booking {
   seats_booked: number
   total_price: string | number
   payment_status: PaymentStatus
-  passenger_full_name: string
-  passenger_phone: string
-  passenger_email: string | null
+  passengers: BookingPassenger[]
   created_at: string
   trip: BookingTripSummary
+}
+
+export interface BookingPassengerInput {
+  passenger?: PassengerCreatePayload
+  saved_passenger_id?: number
+  save_passenger?: boolean
 }
 
 export interface BookingCreatePayload {
   trip_id: number
   seats_booked: number
-  passenger?: PassengerCreatePayload
-  saved_passenger_id?: number
-  save_passenger?: boolean
+  passengers: BookingPassengerInput[]
 }
 
 export interface BookingLookupParams {

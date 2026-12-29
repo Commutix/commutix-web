@@ -218,7 +218,7 @@ export function TripDetailPage() {
             <span className="font-mono font-semibold">
               {guestBooking.booking_code}
             </span>{' '}
-            and passenger last name to look it up anytime on{' '}
+            and a passenger&apos;s last name to look it up anytime on{' '}
             <Link
               to={`/bookings/lookup?code=${encodeURIComponent(guestBooking.booking_code)}`}
               className="font-semibold underline"

@@ -25,6 +25,10 @@ export function TripCard({ trip }: TripCardProps) {
         {/* Route & Schedule */}
         <div className="min-w-0 flex-1 space-y-3">
           <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-500">
+            <span className="font-mono font-semibold text-slate-700">
+              Trip #{trip.id}
+            </span>
+            <span className="text-slate-300">•</span>
             <span>{formatDate(trip.departure_time)}</span>
             <span className="text-slate-300">•</span>
             <span className="inline-flex items-center gap-1">
