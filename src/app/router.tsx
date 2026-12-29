@@ -1,5 +1,11 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom'
 import { LoginPage, ProtectedRoute, RegisterPage } from '../features/auth'
+import {
+  BookingDetailPage,
+  LookupBookingPage,
+  MyBookingsPage,
+} from '../features/bookings'
+import { SavedPassengersPage } from '../features/passengers'
 import { StaffTripsPage, TripDetailPage, TripsPage } from '../features/trips'
 import { AppLayout } from './layouts/AppLayout'
 
@@ -9,6 +15,31 @@ export const router = createBrowserRouter([
     children: [
       { path: '/', element: <TripsPage /> },
       { path: '/trips/:id', element: <TripDetailPage /> },
+      { path: '/bookings/lookup', element: <LookupBookingPage /> },
+      {
+        path: '/bookings',
+        element: (
+          <ProtectedRoute>
+            <MyBookingsPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: '/bookings/:id',
+        element: (
+          <ProtectedRoute>
+            <BookingDetailPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: '/passengers',
+        element: (
+          <ProtectedRoute>
+            <SavedPassengersPage />
+          </ProtectedRoute>
+        ),
+      },
       { path: '/login', element: <LoginPage /> },
       { path: '/register', element: <RegisterPage /> },
       {

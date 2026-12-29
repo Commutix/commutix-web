@@ -1,4 +1,5 @@
-import { Link, useParams } from 'react-router-dom'
+import { useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   AlertCircle,
   ArrowLeft,
@@ -6,7 +7,7 @@ import {
   Clock,
   Users,
 } from 'lucide-react'
-import { Button, EmptyState, Spinner } from '../../../shared/components'
+import { Alert, Button, EmptyState, Spinner } from '../../../shared/components'
 import {
   formatDate,
   formatDateTime,
@@ -14,13 +15,28 @@ import {
   formatIDR,
   formatTime,
 } from '../../../shared/utils/format'
+import {
+  BookingForm,
+  BookingSummaryCard,
+  type Booking,
+} from '../../bookings'
 import { SeatAvailabilityBadge } from '../components/SeatAvailabilityBadge'
 import { useTrip } from '../hooks/useTrips'
 
 export function TripDetailPage() {
   const { id } = useParams<{ id: string }>()
+  const navigate = useNavigate()
   const tripId = Number(id)
   const { data: trip, isLoading, isError, error, refetch } = useTrip(tripId)
+  const [guestBooking, setGuestBooking] = useState<Booking | null>(null)
+
+  function handleBookingSuccess(booking: Booking) {
+    if (booking.user_id !== null) {
+      navigate(`/bookings/${booking.id}`, { state: { created: true } })
+      return
+    }
+    setGuestBooking(booking)
+  }
 
   if (!Number.isInteger(tripId) || tripId <= 0) {
     return (
@@ -194,6 +210,33 @@ export function TripDetailPage() {
           </p>
         </div>
       </article>
+
+      {guestBooking && guestBooking.trip_id === trip.id ? (
+        <div className="space-y-4">
+          <Alert tone="success">
+            Booking confirmed! Save your booking code{' '}
+            <span className="font-mono font-semibold">
+              {guestBooking.booking_code}
+            </span>{' '}
+            and passenger last name to look it up anytime on{' '}
+            <Link
+              to={`/bookings/lookup?code=${encodeURIComponent(guestBooking.booking_code)}`}
+              className="font-semibold underline"
+            >
+              Find Booking
+            </Link>
+            .
+          </Alert>
+          <BookingSummaryCard booking={guestBooking} />
+          <div className="flex justify-end">
+            <Button variant="outline" onClick={() => setGuestBooking(null)}>
+              Book more seats
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <BookingForm trip={trip} onSuccess={handleBookingSuccess} />
+      )}
     </div>
   )
 }

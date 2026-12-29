@@ -1,13 +1,69 @@
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { LogOut, Ticket } from 'lucide-react'
 import { useAuth } from '../../features/auth'
 import { Badge, Button } from '../../shared/components'
 
 const CURRENT_YEAR = new Date().getFullYear()
 
+function navLinkClasses(isActive: boolean): string {
+  return `whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+    isActive
+      ? 'bg-primary-light text-primary'
+      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+  }`
+}
+
 export function AppLayout() {
   const { user, isAuthenticated, isStaff, logout } = useAuth()
   const navigate = useNavigate()
+  const { pathname } = useLocation()
+
+  const isMyBookingsActive =
+    pathname === '/bookings' ||
+    (pathname.startsWith('/bookings/') && !pathname.startsWith('/bookings/lookup'))
+
+  const navLinks = (
+    <>
+      <NavLink
+        to="/"
+        end
+        className={({ isActive }) => navLinkClasses(isActive)}
+      >
+        Trips
+      </NavLink>
+      <NavLink
+        to="/bookings/lookup"
+        className={({ isActive }) => navLinkClasses(isActive)}
+      >
+        Find Booking
+      </NavLink>
+      {isAuthenticated && (
+        <>
+          <Link
+            to="/bookings"
+            aria-current={isMyBookingsActive ? 'page' : undefined}
+            className={navLinkClasses(isMyBookingsActive)}
+          >
+            My Bookings
+          </Link>
+          <NavLink
+            to="/passengers"
+            className={({ isActive }) => navLinkClasses(isActive)}
+          >
+            Passengers
+          </NavLink>
+        </>
+      )}
+      {isStaff && (
+        <NavLink
+          to="/staff/trips"
+          className={({ isActive }) => navLinkClasses(isActive)}
+        >
+          Manage Trips
+        </NavLink>
+      )}
+    </>
+  )
 
   async function handleLogout() {
     await logout()
@@ -29,41 +85,13 @@ export function AppLayout() {
               <span className="text-lg">Commutix</span>
             </Link>
 
-            <nav className="flex items-center gap-1">
-              <NavLink
-                to="/"
-                end
-                className={({ isActive }) =>
-                  `rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
-                    isActive
-                      ? 'bg-primary-light text-primary'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                  }`
-                }
-              >
-                Trips
-              </NavLink>
-              {isStaff && (
-                <NavLink
-                  to="/staff/trips"
-                  className={({ isActive }) =>
-                    `rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
-                      isActive
-                        ? 'bg-primary-light text-primary'
-                        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                    }`
-                  }
-                >
-                  Manage Trips
-                </NavLink>
-              )}
-            </nav>
+            <nav className="hidden items-center gap-1 lg:flex">{navLinks}</nav>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             {isAuthenticated && user ? (
               <>
-                <div className="hidden items-center gap-2 sm:flex">
+                <div className="hidden items-center gap-2 xl:flex">
                   <span className="max-w-[180px] truncate text-sm text-slate-600">
                     {user.email}
                   </span>
@@ -88,6 +116,10 @@ export function AppLayout() {
             )}
           </div>
         </div>
+
+        <nav className="flex items-center gap-1 overflow-x-auto border-t border-slate-100 px-4 py-2 lg:hidden">
+          {navLinks}
+        </nav>
       </header>
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
