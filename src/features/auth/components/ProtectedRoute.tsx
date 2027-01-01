@@ -27,12 +27,19 @@ export function ProtectedRoute({ children, requiredRole }: ProtectedRouteProps) 
   }
 
   if (requiredRole && user?.role !== requiredRole) {
+    const isStaffRequired = requiredRole === 'staff'
     return (
       <div className="mx-auto max-w-lg py-16">
         <EmptyState
           icon={<ShieldAlert className="h-6 w-6 text-tertiary" />}
-          title="Staff access required"
-          description="Your account does not have permission to manage trips. Sign in with a staff account or return to the trip catalog."
+          title={
+            isStaffRequired ? 'Staff access required' : 'Customer access only'
+          }
+          description={
+            isStaffRequired
+              ? 'Your account does not have permission to access this page. Sign in with a staff account or return to the trip catalog.'
+              : 'Saved passengers are only available for customer accounts.'
+          }
           action={
             <Link to="/">
               <Button variant="outline">Back to Trips</Button>

@@ -1,6 +1,17 @@
 import type { PassengerCreatePayload } from '../passengers/types'
 
-export type PaymentStatus = 'pending' | (string & {})
+export type PaymentStatus =
+  | 'pending'
+  | 'success'
+  | 'failed'
+  | 'cancelled'
+  | (string & {})
+
+export type StaffUpdatablePaymentStatus = 'success' | 'failed'
+
+export interface BookingPaymentStatusPayload {
+  payment_status: StaffUpdatablePaymentStatus
+}
 
 export interface BookingTripSummary {
   id: number

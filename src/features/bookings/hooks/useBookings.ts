@@ -2,10 +2,17 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { passengerKeys } from '../../passengers/hooks/usePassengers'
 import { tripKeys } from '../../trips/hooks/useTrips'
 import { bookingsApi } from '../api/bookingsApi'
-import type { BookingCreatePayload, BookingLookupParams } from '../types'
+import type {
+  BookingCreatePayload,
+  BookingLookupParams,
+  BookingPaymentStatusPayload,
+  PaymentStatus,
+} from '../types'
 
 export const bookingKeys = {
   all: ['bookings'] as const,
+  list: (paymentStatus?: PaymentStatus) =>
+    ['bookings', 'list', paymentStatus ?? 'all'] as const,
   me: ['bookings', 'me'] as const,
   detail: (bookingId: number) => ['bookings', 'detail', bookingId] as const,
   lookup: (params: BookingLookupParams) =>
@@ -17,10 +24,18 @@ export const bookingKeys = {
     ] as const,
 }
 
-export function useMyBookings() {
+export function useAllBookings(paymentStatus?: PaymentStatus) {
+  return useQuery({
+    queryKey: bookingKeys.list(paymentStatus),
+    queryFn: () => bookingsApi.listAllBookings(paymentStatus),
+  })
+}
+
+export function useMyBookings(enabled = true) {
   return useQuery({
     queryKey: bookingKeys.me,
     queryFn: bookingsApi.listMyBookings,
+    enabled,
   })
 }
 
@@ -61,6 +76,44 @@ export function useCreateBooking() {
       if (variables.passengers.some((p) => p.save_passenger)) {
         queryClient.invalidateQueries({ queryKey: passengerKeys.all })
       }
+    },
+  })
+}
+
+export function useUpdatePaymentStatus() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({
+      bookingId,
+      payload,
+    }: {
+      bookingId: number
+      payload: BookingPaymentStatusPayload
+    }) => bookingsApi.updatePaymentStatus(bookingId, payload),
+    onSuccess: (updated) => {
+      queryClient.invalidateQueries({ queryKey: bookingKeys.all })
+      queryClient.setQueryData(bookingKeys.detail(updated.id), updated)
+      if (updated.payment_status === 'failed') {
+        queryClient.invalidateQueries({ queryKey: tripKeys.all })
+        queryClient.invalidateQueries({
+          queryKey: tripKeys.detail(updated.trip_id),
+        })
+      }
+    },
+  })
+}
+
+export function useCancelBooking() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (bookingId: number) => bookingsApi.cancelBooking(bookingId),
+    onSuccess: (updated) => {
+      queryClient.invalidateQueries({ queryKey: bookingKeys.all })
+      queryClient.setQueryData(bookingKeys.detail(updated.id), updated)
+      queryClient.invalidateQueries({ queryKey: tripKeys.all })
+      queryClient.invalidateQueries({
+        queryKey: tripKeys.detail(updated.trip_id),
+      })
     },
   })
 }

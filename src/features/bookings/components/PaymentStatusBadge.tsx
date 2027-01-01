@@ -7,6 +7,9 @@ interface PaymentStatusBadgeProps {
 
 const statusMap: Record<string, { tone: BadgeTone; label: string }> = {
   pending: { tone: 'amber', label: 'Pending payment' },
+  success: { tone: 'green', label: 'Paid' },
+  failed: { tone: 'red', label: 'Failed' },
+  cancelled: { tone: 'slate', label: 'Cancelled' },
 }
 
 export function PaymentStatusBadge({ status }: PaymentStatusBadgeProps) {

@@ -4,6 +4,7 @@ import {
   BookingDetailPage,
   LookupBookingPage,
   MyBookingsPage,
+  StaffBookingsPage,
 } from '../features/bookings'
 import { SavedPassengersPage } from '../features/passengers'
 import { StaffTripsPage, TripDetailPage, TripsPage } from '../features/trips'
@@ -35,13 +36,21 @@ export const router = createBrowserRouter([
       {
         path: '/passengers',
         element: (
-          <ProtectedRoute>
+          <ProtectedRoute requiredRole="customer">
             <SavedPassengersPage />
           </ProtectedRoute>
         ),
       },
       { path: '/login', element: <LoginPage /> },
       { path: '/register', element: <RegisterPage /> },
+      {
+        path: '/staff/bookings',
+        element: (
+          <ProtectedRoute requiredRole="staff">
+            <StaffBookingsPage />
+          </ProtectedRoute>
+        ),
+      },
       {
         path: '/staff/trips',
         element: (

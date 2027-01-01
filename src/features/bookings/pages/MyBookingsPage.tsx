@@ -1,10 +1,12 @@
-import { Link } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
 import { AlertCircle, RefreshCw, Ticket } from 'lucide-react'
 import { Button, EmptyState, Spinner } from '../../../shared/components'
+import { useAuth } from '../../auth'
 import { BookingCard } from '../components/BookingCard'
 import { useMyBookings } from '../hooks/useBookings'
 
 export function MyBookingsPage() {
+  const { isStaff } = useAuth()
   const {
     data: bookings,
     isLoading,
@@ -12,7 +14,11 @@ export function MyBookingsPage() {
     error,
     refetch,
     isFetching,
-  } = useMyBookings()
+  } = useMyBookings(!isStaff)
+
+  if (isStaff) {
+    return <Navigate to="/staff/bookings" replace />
+  }
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">

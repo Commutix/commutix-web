@@ -18,9 +18,11 @@ export function AppLayout() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
 
-  const isMyBookingsActive =
-    pathname === '/bookings' ||
-    (pathname.startsWith('/bookings/') && !pathname.startsWith('/bookings/lookup'))
+  const isBookingDetailPath =
+    pathname.startsWith('/bookings/') && !pathname.startsWith('/bookings/lookup')
+  const isMyBookingsActive = pathname === '/bookings' || isBookingDetailPath
+  const isStaffBookingsActive =
+    pathname === '/staff/bookings' || isBookingDetailPath
 
   const navLinks = (
     <>
@@ -37,7 +39,7 @@ export function AppLayout() {
       >
         Find Booking
       </NavLink>
-      {isAuthenticated && (
+      {isAuthenticated && !isStaff && (
         <>
           <Link
             to="/bookings"
@@ -55,12 +57,21 @@ export function AppLayout() {
         </>
       )}
       {isStaff && (
-        <NavLink
-          to="/staff/trips"
-          className={({ isActive }) => navLinkClasses(isActive)}
-        >
-          Manage Trips
-        </NavLink>
+        <>
+          <Link
+            to="/staff/bookings"
+            aria-current={isStaffBookingsActive ? 'page' : undefined}
+            className={navLinkClasses(isStaffBookingsActive)}
+          >
+            Bookings
+          </Link>
+          <NavLink
+            to="/staff/trips"
+            className={({ isActive }) => navLinkClasses(isActive)}
+          >
+            Manage Trips
+          </NavLink>
+        </>
       )}
     </>
   )

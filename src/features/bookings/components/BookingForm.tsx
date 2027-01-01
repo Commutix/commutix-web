@@ -42,9 +42,10 @@ function createEmptySeatEntry(): SeatPassengerEntry {
 }
 
 export function BookingForm({ trip, onSuccess }: BookingFormProps) {
-  const { isAuthenticated, isLoading: isAuthLoading } = useAuth()
+  const { isAuthenticated, isStaff, isLoading: isAuthLoading } = useAuth()
+  const canUseSavedPassengers = isAuthenticated && !isStaff
   const { data: savedPassengers = [], isLoading: loadingSaved } =
-    usePassengers(isAuthenticated)
+    usePassengers(canUseSavedPassengers)
   const createBooking = useCreateBooking()
 
   const [seatsInput, setSeatsInput] = useState(1)
@@ -58,7 +59,7 @@ export function BookingForm({ trip, onSuccess }: BookingFormProps) {
   const seatsBooked = Math.min(Math.max(1, seatsInput), maxSeats)
   const totalPrice = Number(trip.price) * seatsBooked
 
-  const hasSavedPassengers = isAuthenticated && savedPassengers.length > 0
+  const hasSavedPassengers = canUseSavedPassengers && savedPassengers.length > 0
 
   function getSeatEntry(index: number): SeatPassengerEntry {
     return seatEntries[index] ?? createEmptySeatEntry()
@@ -169,7 +170,7 @@ export function BookingForm({ trip, onSuccess }: BookingFormProps) {
         } else {
           passengers.push({
             passenger: toPassengerPayload(entry.values),
-            save_passenger: isAuthenticated ? entry.savePassenger : false,
+            save_passenger: canUseSavedPassengers ? entry.savePassenger : false,
           })
         }
       }
@@ -211,9 +212,11 @@ export function BookingForm({ trip, onSuccess }: BookingFormProps) {
       <div className="mb-5">
         <h2 className="text-lg font-semibold text-slate-900">Book this trip</h2>
         <p className="mt-1 text-sm text-slate-500">
-          {isAuthenticated
-            ? 'Choose a saved passenger or enter new passenger details for each seat.'
-            : 'Complete your booking as a guest — enter passenger details for each seat.'}
+          {isStaff
+            ? 'Create a booking on behalf of a customer — enter passenger details for each seat.'
+            : isAuthenticated
+              ? 'Choose a saved passenger or enter new passenger details for each seat.'
+              : 'Complete your booking as a guest — enter passenger details for each seat.'}
         </p>
       </div>
 
@@ -244,7 +247,7 @@ export function BookingForm({ trip, onSuccess }: BookingFormProps) {
             />
           </div>
 
-          {isAuthenticated && loadingSaved ? (
+          {canUseSavedPassengers && loadingSaved ? (
             <Spinner label="Loading saved passengers..." className="py-4" />
           ) : (
             <div className="space-y-4">
@@ -383,7 +386,7 @@ export function BookingForm({ trip, onSuccess }: BookingFormProps) {
                           }
                         />
 
-                        {isAuthenticated ? (
+                        {canUseSavedPassengers ? (
                           <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-slate-700">
                             <input
                               type="checkbox"
@@ -400,6 +403,7 @@ export function BookingForm({ trip, onSuccess }: BookingFormProps) {
                             <span>Save this passenger for future bookings</span>
                           </label>
                         ) : (
+                          !isAuthenticated &&
                           index === 0 && (
                             <p className="text-xs text-slate-500">
                               Have an account?{' '}
