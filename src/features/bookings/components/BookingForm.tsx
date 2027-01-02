@@ -16,11 +16,11 @@ import type {
 } from '../../passengers/types'
 import type { Trip } from '../../trips/types'
 import { useCreateBooking } from '../hooks/useBookings'
-import type { Booking, BookingPassengerInput } from '../types'
+import type { BookingCreateResponse, BookingPassengerInput } from '../types'
 
 interface BookingFormProps {
   trip: Trip
-  onSuccess: (booking: Booking) => void
+  onSuccess: (booking: BookingCreateResponse) => void
 }
 
 interface SeatPassengerEntry {
@@ -442,7 +442,13 @@ export function BookingForm({ trip, onSuccess }: BookingFormProps) {
               size="lg"
               disabled={createBooking.isPending}
             >
-              {createBooking.isPending ? 'Booking...' : 'Confirm booking'}
+              {createBooking.isPending
+                ? isStaff
+                  ? 'Booking...'
+                  : 'Redirecting to payment...'
+                : isStaff
+                  ? 'Confirm booking'
+                  : 'Continue to payment'}
             </Button>
           </div>
         </form>

@@ -7,7 +7,7 @@ export type PaymentStatus =
   | 'cancelled'
   | (string & {})
 
-export type StaffUpdatablePaymentStatus = 'success' | 'failed'
+export type StaffUpdatablePaymentStatus = 'failed'
 
 export interface BookingPaymentStatusPayload {
   payment_status: StaffUpdatablePaymentStatus
@@ -37,9 +37,33 @@ export interface Booking {
   seats_booked: number
   total_price: string | number
   payment_status: PaymentStatus
+  stripe_session_id: string | null
+  payment_verified_at: string | null
   passengers: BookingPassenger[]
   created_at: string
   trip: BookingTripSummary
+}
+
+export interface BookingCreateResponse extends Booking {
+  checkout_url: string | null
+}
+
+export interface CheckoutUrlResponse {
+  checkout_url: string
+}
+
+export interface VerifySessionPayload {
+  session_id: string
+  cancel?: boolean
+}
+
+export interface PaymentVerificationResponse {
+  verified: boolean
+  payment_status: PaymentStatus
+  stripe_status: string
+  stripe_payment_status: string
+  message: string
+  booking: Booking | null
 }
 
 export interface BookingPassengerInput {

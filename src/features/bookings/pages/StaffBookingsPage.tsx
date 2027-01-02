@@ -1,12 +1,24 @@
 import { useMemo, useState } from 'react'
 import { AlertCircle, RefreshCw, Search, Ticket, X } from 'lucide-react'
-import { Alert, Button, EmptyState, Spinner } from '../../../shared/components'
+import {
+  Alert,
+  Button,
+  EmptyState,
+  Spinner,
+  type AlertTone,
+} from '../../../shared/components'
 import { StaffBookingsTable } from '../components/StaffBookingsTable'
 import {
   useAllBookings,
   useUpdatePaymentStatus,
+  useVerifyPayment,
 } from '../hooks/useBookings'
-import type { PaymentStatus, StaffUpdatablePaymentStatus } from '../types'
+import type { PaymentStatus } from '../types'
+
+interface StatusBanner {
+  tone: AlertTone
+  message: string
+}
 
 type StatusFilter = 'all' | 'pending' | 'success' | 'failed' | 'cancelled'
 
@@ -48,11 +60,15 @@ export function StaffBookingsPage() {
     isFetching,
   } = useAllBookings()
   const updatePaymentStatus = useUpdatePaymentStatus()
+  const verifyPayment = useVerifyPayment()
 
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
   const [searchQuery, setSearchQuery] = useState('')
-  const [actionError, setActionError] = useState<string | null>(null)
+  const [banner, setBanner] = useState<StatusBanner | null>(null)
   const [updatingBookingId, setUpdatingBookingId] = useState<number | null>(
+    null,
+  )
+  const [verifyingBookingId, setVerifyingBookingId] = useState<number | null>(
     null,
   )
 
@@ -84,23 +100,52 @@ export function StaffBookingsPage() {
 
   const hasActiveFilters = statusFilter !== 'all' || searchQuery.trim() !== ''
 
-  async function handleUpdateStatus(
-    bookingId: number,
-    paymentStatus: StaffUpdatablePaymentStatus,
-  ) {
-    setActionError(null)
+  async function handleVerifyPayment(bookingId: number) {
+    setBanner(null)
+    setVerifyingBookingId(bookingId)
+    try {
+      const result = await verifyPayment.mutateAsync(bookingId)
+      setBanner({
+        tone: result.verified
+          ? 'success'
+          : result.payment_status === 'failed'
+            ? 'error'
+            : 'warning',
+        message: result.message,
+      })
+    } catch (err) {
+      setBanner({
+        tone: 'error',
+        message:
+          err instanceof Error
+            ? err.message
+            : 'Failed to verify booking payment.',
+      })
+    } finally {
+      setVerifyingBookingId(null)
+    }
+  }
+
+  async function handleMarkFailed(bookingId: number) {
+    setBanner(null)
     setUpdatingBookingId(bookingId)
     try {
       await updatePaymentStatus.mutateAsync({
         bookingId,
-        payload: { payment_status: paymentStatus },
+        payload: { payment_status: 'failed' },
+      })
+      setBanner({
+        tone: 'info',
+        message: 'Booking marked as failed and seats were released.',
       })
     } catch (err) {
-      setActionError(
-        err instanceof Error
-          ? err.message
-          : 'Failed to update booking payment status.',
-      )
+      setBanner({
+        tone: 'error',
+        message:
+          err instanceof Error
+            ? err.message
+            : 'Failed to mark booking as failed.',
+      })
     } finally {
       setUpdatingBookingId(null)
     }
@@ -114,7 +159,8 @@ export function StaffBookingsPage() {
             Bookings
           </h1>
           <p className="mt-1 text-sm text-slate-500">
-            Review all customer and guest bookings and confirm pending payments.
+            Review all customer and guest bookings and verify pending payments
+            with Stripe.
           </p>
         </div>
 
@@ -213,7 +259,7 @@ export function StaffBookingsPage() {
         </div>
       </div>
 
-      {actionError && <Alert>{actionError}</Alert>}
+      {banner && <Alert tone={banner.tone}>{banner.message}</Alert>}
 
       {isLoading ? (
         <div className="rounded-2xl border border-slate-200 bg-surface py-16">
@@ -259,7 +305,9 @@ export function StaffBookingsPage() {
         <StaffBookingsTable
           bookings={filteredBookings}
           updatingBookingId={updatingBookingId}
-          onUpdateStatus={handleUpdateStatus}
+          verifyingBookingId={verifyingBookingId}
+          onVerifyPayment={handleVerifyPayment}
+          onMarkFailed={handleMarkFailed}
         />
       )}
     </div>

@@ -7,6 +7,7 @@ import type {
   BookingLookupParams,
   BookingPaymentStatusPayload,
   PaymentStatus,
+  VerifySessionPayload,
 } from '../types'
 
 export const bookingKeys = {
@@ -75,6 +76,67 @@ export function useCreateBooking() {
       }
       if (variables.passengers.some((p) => p.save_passenger)) {
         queryClient.invalidateQueries({ queryKey: passengerKeys.all })
+      }
+    },
+  })
+}
+
+export function useVerifySession() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (payload: VerifySessionPayload) =>
+      bookingsApi.verifySession(payload),
+    onSuccess: (result) => {
+      queryClient.invalidateQueries({ queryKey: bookingKeys.all })
+      if (result.booking) {
+        queryClient.setQueryData(
+          bookingKeys.detail(result.booking.id),
+          result.booking,
+        )
+      }
+      if (result.payment_status === 'failed') {
+        queryClient.invalidateQueries({ queryKey: tripKeys.all })
+        if (result.booking) {
+          queryClient.invalidateQueries({
+            queryKey: tripKeys.detail(result.booking.trip_id),
+          })
+        }
+      }
+    },
+  })
+}
+
+export function useCheckoutUrl() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (bookingId: number) => bookingsApi.getCheckoutUrl(bookingId),
+    onError: (_err, bookingId) => {
+      queryClient.invalidateQueries({ queryKey: bookingKeys.all })
+      queryClient.invalidateQueries({ queryKey: bookingKeys.detail(bookingId) })
+      queryClient.invalidateQueries({ queryKey: tripKeys.all })
+    },
+  })
+}
+
+export function useVerifyPayment() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (bookingId: number) => bookingsApi.verifyPayment(bookingId),
+    onSuccess: (result) => {
+      queryClient.invalidateQueries({ queryKey: bookingKeys.all })
+      if (result.booking) {
+        queryClient.setQueryData(
+          bookingKeys.detail(result.booking.id),
+          result.booking,
+        )
+      }
+      if (result.payment_status === 'failed') {
+        queryClient.invalidateQueries({ queryKey: tripKeys.all })
+        if (result.booking) {
+          queryClient.invalidateQueries({
+            queryKey: tripKeys.detail(result.booking.trip_id),
+          })
+        }
       }
     },
   })

@@ -2,17 +2,45 @@ import { apiRequest } from '../../../shared/api/client'
 import type {
   Booking,
   BookingCreatePayload,
+  BookingCreateResponse,
   BookingLookupParams,
   BookingPaymentStatusPayload,
+  CheckoutUrlResponse,
   PaymentStatus,
+  PaymentVerificationResponse,
+  VerifySessionPayload,
 } from '../types'
 
 export const bookingsApi = {
-  createBooking(payload: BookingCreatePayload): Promise<Booking> {
-    return apiRequest<Booking>('/bookings', {
+  createBooking(payload: BookingCreatePayload): Promise<BookingCreateResponse> {
+    return apiRequest<BookingCreateResponse>('/bookings', {
       method: 'POST',
       body: payload,
     })
+  },
+
+  verifySession(
+    payload: VerifySessionPayload,
+  ): Promise<PaymentVerificationResponse> {
+    return apiRequest<PaymentVerificationResponse>('/bookings/verify-session', {
+      method: 'POST',
+      body: payload,
+      skipAuth: true,
+    })
+  },
+
+  getCheckoutUrl(bookingId: number): Promise<CheckoutUrlResponse> {
+    return apiRequest<CheckoutUrlResponse>(
+      `/bookings/${bookingId}/checkout-url`,
+      { method: 'GET' },
+    )
+  },
+
+  verifyPayment(bookingId: number): Promise<PaymentVerificationResponse> {
+    return apiRequest<PaymentVerificationResponse>(
+      `/bookings/${bookingId}/verify-payment`,
+      { method: 'POST' },
+    )
   },
 
   listAllBookings(paymentStatus?: PaymentStatus): Promise<Booking[]> {

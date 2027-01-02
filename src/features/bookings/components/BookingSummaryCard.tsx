@@ -201,9 +201,21 @@ export function BookingSummaryCard({ booking }: BookingSummaryCardProps) {
           </section>
         </div>
 
-        <p className="text-xs text-slate-400">
-          Booked on {formatDateTime(booking.created_at)}.
-        </p>
+        <div className="space-y-1 text-xs text-slate-400">
+          <p>Booked on {formatDateTime(booking.created_at)}.</p>
+          {booking.payment_verified_at ? (
+            <p>
+              Payment verified on {formatDateTime(booking.payment_verified_at)}.
+            </p>
+          ) : booking.payment_status === 'success' ? (
+            <p>Payment recorded by staff.</p>
+          ) : null}
+          {booking.stripe_session_id && (
+            <p className="font-mono">
+              Session: {booking.stripe_session_id}
+            </p>
+          )}
+        </div>
       </div>
     </article>
   )
